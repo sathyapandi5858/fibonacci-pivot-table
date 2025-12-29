@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fibonacci Pivot Points Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-section h2 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: #f0f4ff;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            opacity: 0.8;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-formula {
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0.7;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .card.pivot {
+            background: linear-gradient(135deg, #1F4E78 0%, #2a5fa8 100%);
+            color: white;
+            border-left: 5px solid #0d2a47;
+        }
+
+        .card.range {
+            background: linear-gradient(135deg, #d3d3d3 0%, #b0b0b0 100%);
+            color: #333;
+            border-left: 5px solid #808080;
+        }
+
+        .card.resistance-1 {
+            background: linear-gradient(135deg, #f4b084 0%, #f0a070 100%);
+            color: #333;
+            border-left: 5px solid #e6915f;
+        }
+
+        .card.resistance-2 {
+            background: linear-gradient(135deg, #c00000 0%, #a00000 100%);
+            color: white;
+            border-left: 5px solid #800000;
+            position: relative;
+        }
+
+        .card.resistance-2::before {
+            content: '⭐';
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+        }
+
+        .card.resistance-3 {
+            background: linear-gradient(135deg, #f4b084 0%, #f0a070 100%);
+            color: #333;
+            border-left: 5px solid #e6915f;
+        }
+
+        .card.support-1 {
+            background: linear-gradient(135deg, #c6efce 0%, #a8e6a1 100%);
+            color: #333;
+            border-left: 5px solid #70ad47;
+        }
+
+        .card.support-2 {
+            background: linear-gradient(135deg, #70ad47 0%, #5a8e3a 100%);
+            color: white;
+            border-left: 5px solid #3d5a28;
+            position: relative;
+        }
+
+        .card.support-2::before {
+            content: '⭐';
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+        }
+
+        .card.support-3 {
+            background: linear-gradient(135deg, #c6efce 0%, #a8e6a1 100%);
+            color: #333;
+            border-left: 5px solid #70ad47;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #333;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .section-title.resistance {
+            color: #c00000;
+        }
+
+        .section-title.support {
+            color: #70ad47;
+        }
+
+        .explanations {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .explanation-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .explanation-box.critical {
+            border-left-color: #c00000;
+            background: #fff5f5;
+        }
+
+        .explanation-box.support-critical {
+            border-left-color: #70ad47;
+            background: #f5fff5;
+        }
+
+        .explanation-box h3 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .explanation-box p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .explanation-box ul {
+            margin-left: 20px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .explanation-box li {
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .card-value {
+                font-size: 24px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        .critical-badge {
+            display: inline-block;
+            background: #c00000;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        .support-badge {
+            display: inline-block;
+            background: #70ad47;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Fibonacci Pivot Points Dashboard</h1>
+            <p>Real-time Trading Levels Calculator</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h2>📈 Yesterday's Data</h2>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="high">High</label>
+                        <input type="number" id="high" value="26200" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="low">Low</label>
+                        <input type="number" id="low" value="26000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="close">Close</label>
+                        <input type="number" id="close" value="26100" step="0.01">
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="calculatePivots()">Calculate Pivots</button>
+                    <button class="btn-secondary" onclick="resetInputs()">Reset</button>
+                </div>
+            </div>
+
+            <div class="section-title">Pivot Point & Range</div>
+            <div class="dashboard-grid">
+                <div class="card pivot">
+                    <div class="card-title">Pivot Point (PP)</div>
+                    <div class="card-value" id="pp">26100.00</div>
+                    <div class="card-formula">=(HIGH+LOW+CLOSE)/3</div>
+                </div>
+                <div class="card range">
+                    <div class="card-title">Range</div>
+                    <div class="card-value" id="range">200.00</div>
+                    <div class="card-formula">=HIGH-LOW</div>
+                </div>
+            </div>
+
+            <div class="section-title resistance">🔴 Resistance Levels</div>
+            <div class="dashboard-grid">
+                <div class="card resistance-1">
+                    <div class="card-title">R1 (38.2%)</div>
+                    <div class="card-value" id="r1">26176.36</div>
+                    <div class="card-formula">=PP + (Range × 0.382)</div>
+                </div>
+                <div class="card resistance-2">
+                    <div class="card-title">R2 (61.8%) <span class="critical-badge">CRITICAL</span></div>
+                    <div class="card-value" id="r2">26223.60</div>
+                    <div class="card-formula">=PP + (Range × 0.618)</div>
+                </div>
+                <div class="card resistance-3">
+                    <div class="card-title">R3 (100%)</div>
+                    <div class="card-value" id="r3">26300.00</div>
+                    <div class="card-formula">=PP + Range</div>
+                </div>
+            </div>
+
+            <div class="section-title support">🟢 Support Levels</div>
+            <div class="dashboard-grid">
+                <div class="card support-1">
+                    <div class="card-title">S1 (38.2%)</div>
+                    <div class="card-value" id="s1">26023.64</div>
+                    <div class="card-formula">=PP - (Range × 0.382)</div>
+                </div>
+                <div class="card support-2">
+                    <div class="card-title">S2 (61.8%) <span class="support-badge">CRITICAL</span></div>
+                    <div class="card-value" id="s2">25976.40</div>
+                    <div class="card-formula">=PP - (Range × 0.618)</div>
+                </div>
+                <div class="card support-3">
+                    <div class="card-title">S3 (100%)</div>
+                    <div class="card-value" id="s3">25900.00</div>
+                    <div class="card-formula">=PP - Range</div>
+                </div>
+            </div>
+
+            <div class="explanations">
+                <div class="section-title">📚 Understanding These Levels</div>
+
+                <div class="explanation-box">
+                    <h3>🎯 Pivot Point (PP) - 26100.00</h3>
+                    <p><strong>Role:</strong> Trend direction indicator and market equilibrium level</p>
+                    <ul>
+                        <li><strong>Price above PP:</strong> Bullish bias (uptrend momentum)</li>
+                        <li><strong>Price below PP:</strong> Bearish bias (downtrend momentum)</li>
+                        <li><strong>Action:</strong> Use as primary reference for intraday direction</li>
+                        <li><strong>Trading Tip:</strong> Watch for bounces at PP – often acts as dynamic support/resistance</li>
+                    </ul>
+                </div>
+
+                <div class="explanation-box critical">
+                    <h3>🔴 R2 ⭐ (61.8% Fibonacci Resistance) - 26223.60</h3>
+                    <p><strong>Importance:</strong> MOST CRITICAL RESISTANCE LEVEL</p>
+                    <ul>
+                        <li><strong>What it represents:</strong> Golden Fibonacci ratio (61.8%) – strongest resistance based on market psychology</li>
+                        <li><strong>Trading Zone:</strong> Profit-booking area where bulls lock in gains</li>
+                        <li><strong>Price Behavior:</strong> Strong selling pressure typically appears here</li>
+                        <li><strong>Trading Strategy:</strong> Place SELL orders or SHORT positions near 26223-26224</li>
+                        <li><strong>Breakout Signal:</strong> If price breaks above R2 with volume → strong move expected toward R3</li>
+                        <li><strong>Risk/Reward:</strong> Typically offers 2:1 to 3:1 risk-reward when paired with S2</li>
+                    </ul>
+                </div>
+
+                <div class="explanation-box support-critical">
+                    <h3>🟢 S2 ⭐ (61.8% Fibonacci Support) - 25976.40</h3>
+                    <p><strong>Importance:</strong> MOST CRITICAL SUPPORT LEVEL</p>
+                    <ul>
+                        <li><strong>What it represents:</strong> Golden Fibonacci ratio (61.8%) – strongest support based on market psychology</li>
+                        <li><strong>Trading Zone:</strong> Buying area where value investors accumulate positions</li>
+                        <li><strong>Price Behavior:</strong> Strong buying pressure typically appears here</li>
+                        <li><strong>Trading Strategy:</strong> Place BUY orders or LONG positions near 25976-25977</li>
+                        <li><strong>Breakdown Signal:</strong> If price breaks below S2 with volume → strong move expected toward S3</li>
+                        <li><strong>Risk/Reward:</strong> Typically offers 2:1 to 3:1 risk-reward when paired with R2</li>
+                    </ul>
+                </div>
+
+                <div class="explanation-box">
+                    <h3>💡 Quick Trading Guide</h3>
+                    <ul>
+                        <li>✅ <strong>FOCUS on R2 & S2</strong> – Highest probability trade levels</li>
+                        <li>✅ <strong>R1 & S1 are quick targets</strong> – Use for 2-4 point scalps (1:2 risk/reward)</li>
+                        <li>✅ <strong>R3 & S3 for extended moves</strong> – Only trade on high-volume breakout days</li>
+                        <li>✅ <strong>Combine with price action</strong> – Use candlestick patterns at these levels</li>
+                        <li>✅ <strong>Confirm with volume</strong> – Breakouts need volume confirmation</li>
+                        <li>✅ <strong>Update daily</strong> – Change inputs each morning for fresh pivot levels</li>
+                        <li>✅ <strong>Set alerts</strong> – Configure price alerts at R2 and S2 in your trading platform</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🎓 Fibonacci Pivot Points Dashboard v1.0 | Updated: <span id="timestamp"></span> | All calculations in real-time</p>
+        </div>
+    </div>
+
+    <script>
+        function calculatePivots() {
+            const high = parseFloat(document.getElementById('high').value);
+            const low = parseFloat(document.getElementById('low').value);
+            const close = parseFloat(document.getElementById('close').value);
+
+            if (isNaN(high) || isNaN(low) || isNaN(close)) {
+                alert('Please enter valid numbers for High, Low, and Close');
+                return;
+            }
+
+            const pp = Math.round(((high + low + close) / 3) * 100) / 100;
+            const range = Math.round((high - low) * 100) / 100;
+
+            const r1 = Math.round((pp + (range * 0.382)) * 100) / 100;
+            const r2 = Math.round((pp + (range * 0.618)) * 100) / 100;
+            const r3 = Math.round((pp + range) * 100) / 100;
+
+            const s1 = Math.round((pp - (range * 0.382)) * 100) / 100;
+            const s2 = Math.round((pp - (range * 0.618)) * 100) / 100;
+            const s3 = Math.round((pp - range) * 100) / 100;
+
+            document.getElementById('pp').textContent = pp.toFixed(2);
+            document.getElementById('range').textContent = range.toFixed(2);
+            document.getElementById('r1').textContent = r1.toFixed(2);
+            document.getElementById('r2').textContent = r2.toFixed(2);
+            document.getElementById('r3').textContent = r3.toFixed(2);
+            document.getElementById('s1').textContent = s1.toFixed(2);
+            document.getElementById('s2').textContent = s2.toFixed(2);
+            document.getElementById('s3').textContent = s3.toFixed(2);
+
+            updateTimestamp();
+        }
+
+        function resetInputs() {
+            document.getElementById('high').value = '26200';
+            document.getElementById('low').value = '26000';
+            document.getElementById('close').value = '26100';
+            calculatePivots();
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            const formatted = now.toLocaleString('en-IN', {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZone: 'Asia/Kolkata'
+            });
+            document.getElementById('timestamp').textContent = formatted;
+        }
+
+        document.getElementById('high').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculatePivots();
+        });
+        document.getElementById('low').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculatePivots();
+        });
+        document.getElementById('close').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculatePivots();
+        });
+
+        window.addEventListener('load', function() {
+            updateTimestamp();
+            calculatePivots();
+        });
+    </script>
+</body>
+</html>
